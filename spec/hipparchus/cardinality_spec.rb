@@ -137,6 +137,64 @@ RSpec.describe Hipparchus::Cardinality do
     end
   end
 
+  describe "a many-to-many via a join table, plus an unrelated fan-out parent" do
+    # books <-genre_id- genres (plain many-to-one)
+    # books <-book_id-, authors <-author_id- authorships (the M:N join table)
+    # A pure M:N is two independent one-to-many relationships on the join
+    # table, not a single relationship -- there's no FK directly between
+    # books and authors to infer from.
+    let(:genres) { table("genres", schema: "public") }
+    let(:authors) { table("authors", schema: "public") }
+    let(:books) do
+      table("books", schema: "public",
+                     columns: [column("genre_id", null: false)],
+                     foreign_keys: [fk(name: "fk_books_genre", columns: %w[genre_id], to_table: "genres")])
+    end
+    let(:authorships) do
+      table("authorships", schema: "public",
+                           columns: [column("book_id", null: false), column("author_id", null: false)],
+                           primary_key: %w[book_id author_id],
+                           foreign_keys: [
+                             fk(name: "fk_authorships_book", columns: %w[book_id], to_table: "books"),
+                             fk(name: "fk_authorships_author", columns: %w[author_id], to_table: "authors")
+                           ])
+    end
+    let(:relationships) { described_class.call(schema(genres, authors, books, authorships)).relationships }
+
+    def relationship(name)
+      relationships.find { |r| r.foreign_key.name == name }
+    end
+
+    it "infers all three relationships independently" do
+      expect(relationships.map { |r| r.foreign_key.name })
+        .to eq(%w[fk_books_genre fk_authorships_book fk_authorships_author])
+    end
+
+    it "treats books as both a child (of genres) and a parent (of authorships)" do
+      expect(relationship("fk_books_genre").from_table).to eq("public.books")
+      expect(relationship("fk_books_genre").to_table).to eq("public.genres")
+      expect(relationship("fk_authorships_book").to_table).to eq("public.books")
+    end
+
+    it "gives the join table's two FKs many-to-one cardinality on both sides" do
+      book_leg = relationship("fk_authorships_book")
+      author_leg = relationship("fk_authorships_author")
+
+      # each authorship row belongs to exactly one book and one author...
+      expect(book_leg.parent_cardinality).to eq(:one)
+      expect(author_leg.parent_cardinality).to eq(:one)
+      # ...but the composite PK (book_id, author_id) doesn't make either
+      # column alone unique, so a book/author still has many authorships.
+      expect(book_leg.child_cardinality).to eq(:many)
+      expect(author_leg.child_cardinality).to eq(:many)
+    end
+
+    it "does not conflate the unrelated genre relationship with the join table" do
+      expect(relationship("fk_books_genre").child_cardinality).to eq(:many)
+      expect(relationship("fk_books_genre").parent_cardinality).to eq(:one)
+    end
+  end
+
   describe ".call" do
     it "gathers relationships from every table in the schema, in table order" do
       a = table("books", schema: "public", columns: [column("author_id")],
