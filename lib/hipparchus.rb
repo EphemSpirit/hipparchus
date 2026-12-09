@@ -5,12 +5,14 @@ require_relative "hipparchus/ir"
 require_relative "hipparchus/extractor"
 require_relative "hipparchus/extractor/base"
 require_relative "hipparchus/extractor/postgresql"
+require_relative "hipparchus/cardinality"
 
 # Hipparchus builds Entity Relationship Diagrams from a live relational database.
 #
 # Step one is schema extraction: given the caller's own connections, produce a
-# database-agnostic intermediate representation ({Hipparchus::IR::Schema}) that
-# later stages lay out and render.
+# database-agnostic intermediate representation ({Hipparchus::IR::Schema}).
+# Step two transforms that IR: cardinality inference turns each foreign key
+# into an {Hipparchus::IR::Relationship}. Later stages lay out and render.
 module Hipparchus
   # Base class for all Hipparchus errors.
   class Error < StandardError; end
@@ -32,5 +34,17 @@ module Hipparchus
   #   Hipparchus.extract(connection: conn, raw_connection: conn.raw_connection)
   def self.extract(connection:, raw_connection:)
     Extractor.call(connection: connection, raw_connection: raw_connection)
+  end
+
+  # Infer ERD cardinality for every foreign key in a schema.
+  #
+  # @param schema [Hipparchus::IR::Schema]
+  # @return [Hipparchus::IR::Schema] a copy with +relationships+ populated
+  #
+  # @example
+  #   schema = Hipparchus.extract(connection: conn, raw_connection: conn.raw_connection)
+  #   schema = Hipparchus.infer_cardinality(schema)
+  def self.infer_cardinality(schema)
+    Cardinality.call(schema)
   end
 end
