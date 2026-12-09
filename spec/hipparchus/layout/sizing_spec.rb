@@ -31,7 +31,11 @@ RSpec.describe Hipparchus::Layout::Sizing do
 
   describe "a table whose rows are wider than its name" do
     # name column: "email" = 5; type column: "bigint" = 6
-    subject(:box) { box_for(table("users", columns: [column("id", "bigint"), column("email", "text")])) }
+    # subject(:box) { box_for(table("users", columns: [column("id", "bigint"), column("email", "text")])) }
+    subject(:box) do
+      tbl = table("users", columns: [column("id", "bigint"), column("email", "text")])
+      box_for(tbl)
+    end
 
     it "is as wide as the widest name + gap + widest type, plus side padding" do
       expect(box.width).to eq(2 + 5 + 3 + 6 + 2) # 18
