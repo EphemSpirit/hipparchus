@@ -1,0 +1,34 @@
+# frozen_string_literal: true
+
+module Hipparchus
+  # The layout stage: turns a cardinality-annotated {IR::Schema} into
+  # positioned geometry ({IR::Layout}) for renderers to draw. Implemented in
+  # pure Ruby, as a sequence of small steps; each step is its own module with
+  # a single +call+.
+  module Layout
+    # Text and spacing measurements that box sizing depends on.
+    #
+    # Text is measured as +characters * char_width+, which is exact only for
+    # a monospace font, so renderers must draw table text in one. The
+    # defaults match Courier at 12pt (every glyph is 0.6em wide), which Prawn
+    # ships built in and SVG viewers can request as +monospace+.
+    #
+    # @!attribute char_width   [Numeric] advance width of one character
+    # @!attribute line_height  [Numeric] height of one line of text (header or row)
+    # @!attribute padding_x    [Numeric] space between the box's sides and its text
+    # @!attribute padding_y    [Numeric] space above and below the header text, and
+    #   above the first row and below the last row
+    # @!attribute column_gap   [Numeric] space between the column-name and type texts
+    Metrics = Data.define(:char_width, :line_height, :padding_x, :padding_y, :column_gap) do
+      def initialize(char_width: 7.2, line_height: 18, padding_x: 8, padding_y: 4, column_gap: 16)
+        super
+      end
+
+      # @param text [String]
+      # @return [Numeric]
+      def text_width(text)
+        text.length * char_width
+      end
+    end
+  end
+end

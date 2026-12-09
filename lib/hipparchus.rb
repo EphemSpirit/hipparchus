@@ -6,6 +6,9 @@ require_relative "hipparchus/extractor"
 require_relative "hipparchus/extractor/base"
 require_relative "hipparchus/extractor/postgresql"
 require_relative "hipparchus/cardinality"
+require_relative "hipparchus/ir/layout"
+require_relative "hipparchus/layout"
+require_relative "hipparchus/layout/sizing"
 
 # Hipparchus builds Entity Relationship Diagrams from a live relational database.
 #
