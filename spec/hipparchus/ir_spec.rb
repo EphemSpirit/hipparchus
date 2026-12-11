@@ -1,23 +1,9 @@
 # frozen_string_literal: true
 
 RSpec.describe Hipparchus::IR do
-  def column(name, **overrides)
-    Hipparchus::IR::Column.new(
-      **{ name: name, type: :string, sql_type: "text", null: true, default: nil,
-          primary_key: false, comment: nil, position: 1 }.merge(overrides)
-    )
-  end
-
-  def table(name, **overrides)
-    Hipparchus::IR::Table.new(
-      **{ name: name, schema: "public", comment: nil, columns: [],
-          primary_key: [], foreign_keys: [], indexes: [] }.merge(overrides)
-    )
-  end
-
   describe Hipparchus::IR::Table do
     it "qualifies its name with the schema" do
-      expect(table("users").qualified_name).to eq("public.users")
+      expect(table("users", schema: "public").qualified_name).to eq("public.users")
     end
 
     it "omits the dot when unqualified" do

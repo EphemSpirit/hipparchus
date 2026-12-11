@@ -10,6 +10,7 @@ require_relative "hipparchus/ir/layout"
 require_relative "hipparchus/layout"
 require_relative "hipparchus/layout/sizing"
 require_relative "hipparchus/layout/components"
+require_relative "hipparchus/layout/cycles"
 
 # Hipparchus builds Entity Relationship Diagrams from a live relational database.
 #
