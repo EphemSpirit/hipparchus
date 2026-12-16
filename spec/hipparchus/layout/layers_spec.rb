@@ -67,7 +67,7 @@ RSpec.describe Hipparchus::Layout::Layers do
 
   it "uses a flipped edge's direction like any other" do
     # b is a's parent, but cycle breaking put a above b
-    flipped = Hipparchus::Layout::DirectedEdge.new(relationship: relationship("a", "b"), upper: "a", lower: "b")
+    flipped = edge("a", "b")
     expect(described_class.call(%w[a b], [flipped])).to eq([%w[a], %w[b]])
   end
 
