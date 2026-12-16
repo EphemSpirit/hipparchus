@@ -1,20 +1,6 @@
 # frozen_string_literal: true
 
 RSpec.describe Hipparchus::Cardinality do
-  def column(name, **overrides)
-    Hipparchus::IR::Column.new(
-      **{ name: name, type: :integer, sql_type: "bigint", null: false, default: nil,
-          primary_key: false, comment: nil, position: 1 }.merge(overrides)
-    )
-  end
-
-  def table(name, **overrides)
-    Hipparchus::IR::Table.new(
-      **{ name: name, schema: "public", comment: nil, columns: [],
-          primary_key: [], foreign_keys: [], indexes: [] }.merge(overrides)
-    )
-  end
-
   def fk(**overrides)
     Hipparchus::IR::ForeignKey.new(
       **{ name: "fk", columns: %w[other_id], to_table: "others", to_schema: "public",
@@ -26,10 +12,6 @@ RSpec.describe Hipparchus::Cardinality do
     Hipparchus::IR::Index.new(
       **{ name: "idx", columns: [], unique: false, using: "btree", where: nil }.merge(overrides)
     )
-  end
-
-  def schema(*tables)
-    Hipparchus::IR::Schema.new(adapter: "postgresql", database: "app", tables: tables, extracted_at: Time.now)
   end
 
   def relationship_for(table)
@@ -115,7 +97,7 @@ RSpec.describe Hipparchus::Cardinality do
 
     it "handles a self-referential FK without confusing the two ends" do
       self_fk = fk(name: "fk_employees_manager", columns: %w[manager_id], to_table: "employees")
-      t = table("employees", columns: [column("manager_id", null: true)], foreign_keys: [self_fk])
+      t = table("employees", schema: "public", columns: [column("manager_id", null: true)], foreign_keys: [self_fk])
       rel = relationship_for(t)
 
       expect(rel.from_table).to eq("public.employees")
@@ -161,7 +143,7 @@ RSpec.describe Hipparchus::Cardinality do
     end
     let(:relationships) { described_class.call(schema(genres, authors, books, authorships)).relationships }
 
-    def relationship(name)
+    def relationship_named(name)
       relationships.find { |r| r.foreign_key.name == name }
     end
 
@@ -171,14 +153,14 @@ RSpec.describe Hipparchus::Cardinality do
     end
 
     it "treats books as both a child (of genres) and a parent (of authorships)" do
-      expect(relationship("fk_books_genre").from_table).to eq("public.books")
-      expect(relationship("fk_books_genre").to_table).to eq("public.genres")
-      expect(relationship("fk_authorships_book").to_table).to eq("public.books")
+      expect(relationship_named("fk_books_genre").from_table).to eq("public.books")
+      expect(relationship_named("fk_books_genre").to_table).to eq("public.genres")
+      expect(relationship_named("fk_authorships_book").to_table).to eq("public.books")
     end
 
     it "gives the join table's two FKs many-to-one cardinality on both sides" do
-      book_leg = relationship("fk_authorships_book")
-      author_leg = relationship("fk_authorships_author")
+      book_leg = relationship_named("fk_authorships_book")
+      author_leg = relationship_named("fk_authorships_author")
 
       # each authorship row belongs to exactly one book and one author...
       expect(book_leg.parent_cardinality).to eq(:one)
@@ -190,8 +172,8 @@ RSpec.describe Hipparchus::Cardinality do
     end
 
     it "does not conflate the unrelated genre relationship with the join table" do
-      expect(relationship("fk_books_genre").child_cardinality).to eq(:many)
-      expect(relationship("fk_books_genre").parent_cardinality).to eq(:one)
+      expect(relationship_named("fk_books_genre").child_cardinality).to eq(:many)
+      expect(relationship_named("fk_books_genre").parent_cardinality).to eq(:one)
     end
   end
 

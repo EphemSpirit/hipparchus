@@ -30,5 +30,21 @@ module Hipparchus
         text.length * char_width
       end
     end
+
+    # A relationship given a direction for layering: +upper+ goes in a layer
+    # above +lower+. Normally the parent (referenced) table is upper and the
+    # child is lower; when cycle breaking flips one, that's reversed. Only the
+    # layering uses the direction -- the line is still drawn between the
+    # relationship's real tables, with its real cardinalities.
+    #
+    # @!attribute relationship  [IR::Relationship]
+    # @!attribute upper         [String] qualified table name
+    # @!attribute lower         [String] qualified table name
+    DirectedEdge = Data.define(:relationship, :upper, :lower) do
+      # @return [Boolean] whether the child table was placed above its parent
+      def reversed?
+        upper == relationship.from_table
+      end
+    end
   end
 end

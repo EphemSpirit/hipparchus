@@ -1,32 +1,9 @@
 # frozen_string_literal: true
 
 RSpec.describe Hipparchus::Layout::Components do
-  def table(name)
-    Hipparchus::IR::Table.new(
-      name: name, schema: nil, comment: nil, columns: [],
-      primary_key: [], foreign_keys: [], indexes: []
-    )
-  end
-
-  # A relationship from the child table +from+ to the parent table +to+.
-  def relationship(from, to)
-    fk = Hipparchus::IR::ForeignKey.new(
-      name: "#{from}_#{to}_fk", columns: ["#{to}_id"], to_table: to, to_schema: nil,
-      primary_key: %w[id], on_delete: nil, on_update: nil
-    )
-    Hipparchus::IR::Relationship.new(
-      foreign_key: fk, from_table: from, to_table: to,
-      parent_cardinality: :one, child_cardinality: :many
-    )
-  end
-
   # Table names are given in schema order.
   def components(names, relationships)
-    schema = Hipparchus::IR::Schema.new(
-      adapter: "postgresql", database: "app", tables: names.map { |n| table(n) },
-      extracted_at: Time.now, relationships: relationships
-    )
-    described_class.call(schema)
+    described_class.call(schema(*names.map { |name| table(name) }, relationships: relationships))
   end
 
   it "puts every table in its own group when there are no relationships" do

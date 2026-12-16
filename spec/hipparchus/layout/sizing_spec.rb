@@ -7,24 +7,6 @@ RSpec.describe Hipparchus::Layout::Sizing do
     Hipparchus::Layout::Metrics.new(char_width: 1, line_height: 10, padding_x: 2, padding_y: 1, column_gap: 3)
   end
 
-  def column(name, sql_type)
-    Hipparchus::IR::Column.new(
-      name: name, type: :string, sql_type: sql_type, null: false, default: nil,
-      primary_key: false, comment: nil, position: 1
-    )
-  end
-
-  def table(name, columns: [], schema: nil)
-    Hipparchus::IR::Table.new(
-      name: name, schema: schema, comment: nil, columns: columns,
-      primary_key: [], foreign_keys: [], indexes: []
-    )
-  end
-
-  def schema(*tables)
-    Hipparchus::IR::Schema.new(adapter: "postgresql", database: "app", tables: tables, extracted_at: Time.now)
-  end
-
   def box_for(table)
     described_class.call(schema(table), metrics: metrics).first
   end
@@ -32,7 +14,7 @@ RSpec.describe Hipparchus::Layout::Sizing do
   describe "a table whose rows are wider than its name" do
     # name column: "email" = 5; type column: "bigint" = 6
     subject(:box) do
-      tbl = table("users", columns: [column("id", "bigint"), column("email", "text")])
+      tbl = table("users", columns: [column("id", sql_type: "bigint"), column("email", sql_type: "text")])
       box_for(tbl)
     end
 
@@ -66,7 +48,7 @@ RSpec.describe Hipparchus::Layout::Sizing do
   end
 
   it "is as wide as the header when the table name is wider than any row" do
-    box = box_for(table("very_long_table_name", columns: [column("id", "int")]))
+    box = box_for(table("very_long_table_name", columns: [column("id", sql_type: "int")]))
     expect(box.width).to eq(2 + 20 + 2) # 24, not 2 + (2 + 3 + 3) + 2
   end
 
@@ -89,7 +71,8 @@ RSpec.describe Hipparchus::Layout::Sizing do
   end
 
   it "defaults to Courier 12pt metrics" do
-    box = described_class.call(schema(table("users", schema: "public", columns: [column("id", "bigint")]))).first
+    tbl = table("users", schema: "public", columns: [column("id", sql_type: "bigint")])
+    box = described_class.call(schema(tbl)).first
     expect(box.width).to be_within(1e-9).of([12 * 7.2, (2 * 7.2) + 16 + (6 * 7.2)].max + 16) # 102.4
     expect(box.height).to eq(26 + 4 + 18 + 4)
   end
