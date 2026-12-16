@@ -46,5 +46,28 @@ module Hipparchus
         upper == relationship.from_table
       end
     end
+
+    # A point where a long edge crosses a layer it has no table in. Layout
+    # treats it as a tiny node, so crossing reduction can untangle long edges
+    # like short ones and routing can run the line through the gap it's given.
+    #
+    # @!attribute edge   [Integer] index of the edge it belongs to, in {LayeredGraph#edges}
+    # @!attribute layer  [Integer] the layer it sits in
+    Placeholder = Data.define(:edge, :layer)
+
+    # A group's tables arranged in layers, with every edge spanning exactly
+    # one layer: an edge that skips layers runs through one {Placeholder} per
+    # layer it skips.
+    #
+    # @!attribute layers
+    #   @return [Array<Array<String, Placeholder>>] top to bottom; each holds
+    #     table names and placeholders
+    # @!attribute edges
+    #   @return [Array<DirectedEdge>]
+    # @!attribute chains
+    #   @return [Array<Array<String, Placeholder>>] one per edge, in the same
+    #     order: the nodes the edge passes through, from its upper table down
+    #     to its lower table, one per layer
+    LayeredGraph = Data.define(:layers, :edges, :chains)
   end
 end
