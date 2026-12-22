@@ -42,7 +42,7 @@ module Hipparchus
         placement_width = centers.map { |node, center| center + (width_of.call(node) / 2.0) }.max
 
         Placement.new(
-          graph: graph, x: centers, layer_tops: tops, layer_heights: heights,
+          graph: graph, horizontal_center: centers, layer_tops: tops, layer_heights: heights,
           width: placement_width,
           height: tops.last + heights.last
         )

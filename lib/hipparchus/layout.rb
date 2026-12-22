@@ -86,13 +86,13 @@ module Hipparchus
     # at (0, 0). Placeholders are points: they take no width.
     #
     # @!attribute graph          [LayeredGraph]
-    # @!attribute x              [Hash{String, Placeholder => Numeric}] each
+    # @!attribute horizontal_center [Hash{String, Placeholder => Numeric}] each
     #   node's horizontal center
     # @!attribute layer_tops     [Array<Numeric>] each layer's top edge; every
     #   box in a layer is aligned to it
     # @!attribute layer_heights  [Array<Numeric>] each layer's tallest box
     # @!attribute width          [Numeric] the group's overall width
     # @!attribute height         [Numeric] the group's overall height
-    Placement = Data.define(:graph, :x, :layer_tops, :layer_heights, :width, :height)
+    Placement = Data.define(:graph, :horizontal_center, :layer_tops, :layer_heights, :width, :height)
   end
 end

@@ -31,13 +31,13 @@ RSpec.describe Hipparchus::Layout::Coordinates do
   describe "horizontal positions" do
     it "centers a child under its parent" do
       placement = place([%w[a], %w[b]], [edge("a", "b")], [box("a", 100, 10), box("b", 40, 10)])
-      expect(placement.x).to eq("a" => 50.0, "b" => 50.0)
+      expect(placement.horizontal_center).to eq("a" => 50.0, "b" => 50.0)
     end
 
     it "centers a parent over its two children, which sit a gap apart" do
       boxes = [box("a", 20, 10), box("b", 40, 10), box("c", 40, 10)]
       placement = place([%w[a], %w[b c]], [edge("a", "b"), edge("a", "c")], boxes)
-      expect(placement.x).to eq("a" => 45.0, "b" => 20.0, "c" => 70.0)
+      expect(placement.horizontal_center).to eq("a" => 45.0, "b" => 20.0, "c" => 70.0)
     end
 
     it "gives a placeholder no width, only the gap beside it" do
@@ -45,14 +45,14 @@ RSpec.describe Hipparchus::Layout::Coordinates do
       boxes = [box("a", 40, 10), box("b", 40, 10), box("c", 40, 10)]
       placement = place([%w[a], %w[b], %w[c]], [edge("a", "b"), edge("b", "c"), edge("a", "c")], boxes)
       placeholder = placement.graph.layers[1].last
-      expect(placement.x[placeholder] - placement.x["b"]).to be >= 20 + 10
+      expect(placement.horizontal_center[placeholder] - placement.horizontal_center["b"]).to be >= 20 + 10
     end
 
     it "shifts everything so the leftmost box edge is at 0, and measures the width" do
       boxes = [box("a", 20, 10), box("b", 40, 10), box("c", 40, 10)]
       placement = place([%w[a], %w[b c]], [edge("a", "b"), edge("a", "c")], boxes)
-      expect(placement.x["b"] - 20).to eq(0)
-      expect(placement.width).to eq(placement.x["c"] + 20)
+      expect(placement.horizontal_center["b"] - 20).to eq(0)
+      expect(placement.width).to eq(placement.horizontal_center["c"] + 20)
     end
   end
 
@@ -77,12 +77,12 @@ RSpec.describe Hipparchus::Layout::Coordinates do
 
   it "places a single table at the origin" do
     placement = place([%w[a]], [], [box("a", 80, 40)])
-    expect([placement.x, placement.width, placement.height]).to eq([{ "a" => 40.0 }, 80.0, 40])
+    expect([placement.horizontal_center, placement.width, placement.height]).to eq([{ "a" => 40.0 }, 80.0, 40])
   end
 
   it "ignores boxes for tables outside the group" do
     placement = place([%w[a]], [], [box("a", 80, 40), box("elsewhere", 500, 500)])
-    expect(placement.x.keys).to eq(%w[a])
+    expect(placement.horizontal_center.keys).to eq(%w[a])
   end
 
   context "with the whole pipeline on a small shop schema" do
@@ -106,7 +106,7 @@ RSpec.describe Hipparchus::Layout::Coordinates do
     # Each node's left and right edges.
     def extent(node)
       width = node.is_a?(Hipparchus::Layout::Placeholder) ? 0 : boxes.find { |b| b.table == node }.width
-      [placement.x[node] - (width / 2.0), placement.x[node] + (width / 2.0)]
+      [placement.horizontal_center[node] - (width / 2.0), placement.horizontal_center[node] + (width / 2.0)]
     end
 
     it "keeps each layer in order with at least the gap between neighbors" do
@@ -118,7 +118,7 @@ RSpec.describe Hipparchus::Layout::Coordinates do
     end
 
     it "starts at x = 0 and ends at the group's width" do
-      edges = placement.x.keys.map { |node| extent(node) }
+      edges = placement.horizontal_center.keys.map { |node| extent(node) }
       expect(edges.map(&:first).min).to be_within(1e-9).of(0)
       expect(edges.map(&:last).max).to be_within(1e-9).of(placement.width)
     end
