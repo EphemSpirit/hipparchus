@@ -33,11 +33,17 @@ module Hipparchus
       def call(graph, boxes, spacing: Spacing.new)
         box_of = boxes.to_h { |box| [box.table, box] }
         width_of = ->(node) { node.is_a?(Placeholder) ? 0 : box_of.fetch(node).width }
-        centers = shift_to_origin(sweep(graph, width_of, spacing.node_gap), width_of)
+
+        swept_layers = sweep(graph, width_of, spacing.node_gap)
+        centers = shift_to_origin(swept_layers, width_of)
+
         tops, heights = layer_bands(graph.layers, box_of, spacing.layer_gap)
+
+        placement_width = centers.map { |node, center| center + (width_of.call(node) / 2.0) }.max
+
         Placement.new(
           graph: graph, x: centers, layer_tops: tops, layer_heights: heights,
-          width: centers.map { |node, center| center + (width_of.call(node) / 2.0) }.max,
+          width: placement_width,
           height: tops.last + heights.last
         )
       end
@@ -49,12 +55,18 @@ module Hipparchus
       def sweep(graph, width_of, gap)
         uppers, lowers = Crossings.neighbors(graph.chains)
         centers = centered_start(graph.layers, width_of, gap)
+
         ROUNDS.times do
           # Down: each layer below the top moves toward the one above it.
-          graph.layers.drop(1).each { |layer| centers = centers.merge(place(layer, uppers, centers, width_of, gap)) }
+          # graph.layers.drop(1).each { |layer| centers = centers.merge(place(layer, uppers, centers, width_of, gap)) }
+          graph.layers.drop(1).each do |layer|
+            placement = place(layer, uppers, centers, width_of, gap)
+            centers = centers.merge(placement)
+          end
           # Up: each layer above the bottom moves toward the one below it.
           graph.layers.reverse.drop(1).each do |layer|
-            centers = centers.merge(place(layer, lowers, centers, width_of, gap))
+            placement = place(layer, lowers, centers, width_of, gap)
+            centers = centers.merge(placement)
           end
         end
         centers
