@@ -69,5 +69,30 @@ module Hipparchus
     #     order: the nodes the edge passes through, from its upper table down
     #     to its lower table, one per layer
     LayeredGraph = Data.define(:layers, :edges, :chains)
+
+    # Space left between things when positions are assigned.
+    #
+    # @!attribute node_gap   [Numeric] horizontal space between neighboring
+    #   nodes in a layer (boxes or placeholders)
+    # @!attribute layer_gap  [Numeric] vertical space between one layer's
+    #   tallest box and the next layer; edges are routed through it
+    Spacing = Data.define(:node_gap, :layer_gap) do
+      def initialize(node_gap: 40, layer_gap: 80)
+        super
+      end
+    end
+
+    # Where everything in one group sits, with the group's top-left corner
+    # at (0, 0). Placeholders are points: they take no width.
+    #
+    # @!attribute graph          [LayeredGraph]
+    # @!attribute x              [Hash{String, Placeholder => Numeric}] each
+    #   node's horizontal center
+    # @!attribute layer_tops     [Array<Numeric>] each layer's top edge; every
+    #   box in a layer is aligned to it
+    # @!attribute layer_heights  [Array<Numeric>] each layer's tallest box
+    # @!attribute width          [Numeric] the group's overall width
+    # @!attribute height         [Numeric] the group's overall height
+    Placement = Data.define(:graph, :x, :layer_tops, :layer_heights, :width, :height)
   end
 end
