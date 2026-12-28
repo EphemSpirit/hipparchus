@@ -94,5 +94,32 @@ module Hipparchus
     # @!attribute width          [Numeric] the group's overall width
     # @!attribute height         [Numeric] the group's overall height
     Placement = Data.define(:graph, :horizontal_center, :layer_tops, :layer_heights, :width, :height)
+
+    # A table's box where {Coordinates} placed it, relative to its group's
+    # top-left corner like the {Placement}.
+    #
+    # @!attribute box   [IR::Layout::Box]
+    # @!attribute left  [Numeric] x of the box's left edge
+    # @!attribute top   [Numeric] y of the box's top edge
+    Frame = Data.define(:box, :left, :top) do
+      def right
+        left + box.width
+      end
+
+      def bottom
+        top + box.height
+      end
+
+      def center
+        left + (box.width / 2.0)
+      end
+
+      # The y of a column's row middle. A column without a row (or a box
+      # with no rows) falls back to the middle of the header.
+      def row_y(column)
+        row = box.row(column)
+        top + (row ? row.middle : box.header_height / 2.0)
+      end
+    end
   end
 end

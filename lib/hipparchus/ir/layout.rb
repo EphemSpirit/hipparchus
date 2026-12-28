@@ -50,6 +50,28 @@ module Hipparchus
           top + (height / 2.0)
         end
       end
+
+      # A position in layout units.
+      #
+      # @!attribute x
+      #   @return [Numeric] distance from the left
+      # @!attribute y
+      #   @return [Numeric] distance from the top
+      Point = Data.define(:x, :y)
+
+      # One relationship drawn as a line of horizontal and vertical segments.
+      # Points are relative to the top-left corner of the table's group, like
+      # {Hipparchus::Layout::Placement}; a later step moves groups into place.
+      #
+      # @!attribute relationship
+      #   @return [Relationship]
+      # @!attribute points
+      #   @return [Array<Point>] the line's corners, in order. The first is on
+      #     the side of the child (+from_table+) box, at the foreign key's row:
+      #     the "many" end. The last is on the parent's box: the "one" end.
+      #     Every segment between two neighboring points is either
+      #     horizontal or vertical.
+      Line = Data.define(:relationship, :points)
     end
   end
 end

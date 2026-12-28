@@ -15,6 +15,10 @@ require_relative "hipparchus/layout/layers"
 require_relative "hipparchus/layout/placeholders"
 require_relative "hipparchus/layout/crossings"
 require_relative "hipparchus/layout/coordinates"
+require_relative "hipparchus/layout/routing"
+require_relative "hipparchus/layout/routing/lanes"
+require_relative "hipparchus/layout/routing/ports"
+require_relative "hipparchus/layout/routing/tracks"
 
 # Hipparchus builds Entity Relationship Diagrams from a live relational database.
 #
