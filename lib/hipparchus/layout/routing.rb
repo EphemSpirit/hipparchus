@@ -67,9 +67,9 @@ module Hipparchus
         edge_lines + loops.map { |relationship| loop_line(relationship, stubs.fetch(relationship)) }
       end
 
-      # Every table's {Frame}, by table name.
+      # Every table's {IR::Layout::Frame}, by table name.
       #
-      # @return [Hash{String => Frame}]
+      # @return [Hash{String => IR::Layout::Frame}]
       def frames_for(placement, boxes)
         box_of = boxes.to_h { |box| [box.table, box] }
         placement.graph.layers.each_with_index.with_object({}) do |(layer, index), frames|
@@ -78,7 +78,7 @@ module Hipparchus
 
             box = box_of.fetch(node)
             left = placement.horizontal_center[node] - (box.width / 2.0)
-            frames[node] = Frame.new(box: box, left: left, top: placement.layer_tops[index])
+            frames[node] = IR::Layout::Frame.new(box: box, left: left, top: placement.layer_tops[index])
           end
         end
       end

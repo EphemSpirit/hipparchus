@@ -76,8 +76,10 @@ module Hipparchus
     #   nodes in a layer (boxes or placeholders)
     # @!attribute layer_gap  [Numeric] vertical space between one layer's
     #   tallest box and the next layer; edges are routed through it
-    Spacing = Data.define(:node_gap, :layer_gap) do
-      def initialize(node_gap: 40, layer_gap: 80)
+    # @!attribute group_gap  [Numeric] space between groups, side to side and
+    #   top to bottom, when {Packing} puts them together
+    Spacing = Data.define(:node_gap, :layer_gap, :group_gap) do
+      def initialize(node_gap: 40, layer_gap: 80, group_gap: 80)
         super
       end
     end
@@ -95,31 +97,11 @@ module Hipparchus
     # @!attribute height         [Numeric] the group's overall height
     Placement = Data.define(:graph, :horizontal_center, :layer_tops, :layer_heights, :width, :height)
 
-    # A table's box where {Coordinates} placed it, relative to its group's
-    # top-left corner like the {Placement}.
+    # One group, fully laid out and routed: what {Packing} moves into place.
+    # Everything is still relative to the group's own top-left corner.
     #
-    # @!attribute box   [IR::Layout::Box]
-    # @!attribute left  [Numeric] x of the box's left edge
-    # @!attribute top   [Numeric] y of the box's top edge
-    Frame = Data.define(:box, :left, :top) do
-      def right
-        left + box.width
-      end
-
-      def bottom
-        top + box.height
-      end
-
-      def center
-        left + (box.width / 2.0)
-      end
-
-      # The y of a column's row middle. A column without a row (or a box
-      # with no rows) falls back to the middle of the header.
-      def row_y(column)
-        row = box.row(column)
-        top + (row ? row.middle : box.header_height / 2.0)
-      end
-    end
+    # @!attribute frames  [Array<IR::Layout::Frame>] the group's boxes
+    # @!attribute lines   [Array<IR::Layout::Line>] the group's lines, loops included
+    RoutedGroup = Data.define(:frames, :lines)
   end
 end

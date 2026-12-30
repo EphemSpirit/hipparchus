@@ -19,6 +19,7 @@ require_relative "hipparchus/layout/routing"
 require_relative "hipparchus/layout/routing/lanes"
 require_relative "hipparchus/layout/routing/ports"
 require_relative "hipparchus/layout/routing/tracks"
+require_relative "hipparchus/layout/packing"
 
 # Hipparchus builds Entity Relationship Diagrams from a live relational database.
 #

@@ -8,7 +8,8 @@ module Hipparchus
     #
     # All lengths are in abstract layout units (1 unit = 1pt in PDF, 1px in
     # SVG). Every offset inside a {Box} is relative to the box's own top-left
-    # corner; where the box itself sits on the page is decided by a later step.
+    # corner; a {Frame} says where the box itself sits. A {Diagram} holds
+    # everything a renderer draws.
     module Layout
       # A table drawn as a box: a header holding the table name, then one
       # {Row} per column.
@@ -59,9 +60,40 @@ module Hipparchus
       #   @return [Numeric] distance from the top
       Point = Data.define(:x, :y)
 
+      # A {Box} at a position. During layout, positions are relative to the
+      # top-left corner of the table's group; in a {Diagram}, to the
+      # diagram's.
+      #
+      # @!attribute box
+      #   @return [Box]
+      # @!attribute left
+      #   @return [Numeric] x of the box's left edge
+      # @!attribute top
+      #   @return [Numeric] y of the box's top edge
+      Frame = Data.define(:box, :left, :top) do
+        def right
+          left + box.width
+        end
+
+        def bottom
+          top + box.height
+        end
+
+        def center
+          left + (box.width / 2.0)
+        end
+
+        # The y of a column's row middle. A column without a row (or a box
+        # with no rows) falls back to the middle of the header.
+        def row_y(column)
+          row = box.row(column)
+          top + (row ? row.middle : box.header_height / 2.0)
+        end
+      end
+
       # One relationship drawn as a line of horizontal and vertical segments.
-      # Points are relative to the top-left corner of the table's group, like
-      # {Hipparchus::Layout::Placement}; a later step moves groups into place.
+      # Like a {Frame}'s, its points are relative to the group's top-left
+      # corner during layout, and to the diagram's in a {Diagram}.
       #
       # @!attribute relationship
       #   @return [Relationship]
@@ -72,6 +104,20 @@ module Hipparchus
       #     Every segment between two neighboring points is either
       #     horizontal or vertical.
       Line = Data.define(:relationship, :points)
+
+      # The finished layout: every box and line in one coordinate space,
+      # with (0, 0) at the top-left corner of everything drawn. Nothing
+      # reaches past +width+ or +height+.
+      #
+      # @!attribute frames
+      #   @return [Array<Frame>] every table's box, group by group
+      # @!attribute lines
+      #   @return [Array<Line>] every relationship's line, group by group
+      # @!attribute width
+      #   @return [Numeric]
+      # @!attribute height
+      #   @return [Numeric]
+      Diagram = Data.define(:frames, :lines, :width, :height)
     end
   end
 end
