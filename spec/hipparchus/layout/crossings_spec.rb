@@ -9,11 +9,13 @@ RSpec.describe Hipparchus::Layout::Crossings do
   describe ".count" do
     it "counts two lines whose ends are in opposite orders as one crossing" do
       # a -> d and b -> c form an X
-      expect(described_class.count(graph([%w[a b], %w[c d]], [edge("a", "d"), edge("b", "c")]))).to eq(1)
+      count = described_class.count(graph([%w[a b], %w[c d]], [edge("a", "d"), edge("b", "c")]))
+      expect(count).to eq(1)
     end
 
     it "doesn't count lines that share an end" do
-      expect(described_class.count(graph([%w[a b], %w[c]], [edge("a", "c"), edge("b", "c")]))).to eq(0)
+      count = described_class.count(graph([%w[a b], %w[c d]], [edge("a", "c"), edge("b", "c")]))
+      expect(count).to eq(0)
     end
 
     it "counts each of several edges between the same two tables" do
@@ -23,7 +25,8 @@ RSpec.describe Hipparchus::Layout::Crossings do
 
     it "counts crossings on the pieces of a long edge" do
       # a -> d skips layer 1, where its placeholder goes after c, crossing b -> c
-      expect(described_class.count(graph([%w[a b], %w[c], %w[d]], [edge("a", "d"), edge("b", "c")]))).to eq(1)
+      count = described_class.count(graph([%w[a b], %w[c], %w[d]], [edge("a", "d"), edge("b", "c")]))
+      expect(count).to eq(1)
     end
 
     it "agrees with checking every pair of lines, on random layer pairs" do

@@ -19,7 +19,8 @@ module HipparchusTest
 
     # A sized-only box at a position.
     def frame(table_name, width, height, left: 0, top: 0)
-      Hipparchus::IR::Layout::Frame.new(box: box(table_name, width, height), left: left, top: top)
+      box = box(table_name, width, height)
+      Hipparchus::IR::Layout::Frame.new(box: box, left: left, top: top)
     end
   end
 end

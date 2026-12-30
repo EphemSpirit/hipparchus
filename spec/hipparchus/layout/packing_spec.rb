@@ -17,7 +17,8 @@ RSpec.describe Hipparchus::Layout::Packing do
   end
 
   it "moves a lone group's top-left corner to (0, 0)" do
-    diagram = described_class.call([group(frame("a", 100, 50, left: 30, top: 20))], spacing: spacing)
+    group = group(frame("a", 100, 50, left: 30, top: 20))
+    diagram = described_class.call([group], spacing: spacing)
 
     expect(corners_of(diagram)).to eq("a" => [0, 0])
     expect([diagram.width, diagram.height]).to eq([100, 50])
@@ -32,7 +33,9 @@ RSpec.describe Hipparchus::Layout::Packing do
   end
 
   it "puts two groups side by side, tops aligned, a gap apart" do
-    diagram = described_class.call([group(frame("a", 100, 100)), group(frame("b", 100, 100))], spacing: spacing)
+    group_a = group(frame("a", 100, 100))
+    group_b = group(frame("b", 100, 100))
+    diagram = described_class.call([group_a, group_b], spacing: spacing)
 
     expect(corners_of(diagram)).to eq("a" => [0, 0], "b" => [110, 0])
     expect([diagram.width, diagram.height]).to eq([210, 100])
