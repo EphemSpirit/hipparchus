@@ -13,7 +13,7 @@ module Hipparchus
         module_function
 
         # @param graph [LayeredGraph]
-        # @param frames [Hash{String => Frame}]
+        # @param frames [Hash{String => IR::Layout::Frame}]
         # @param centers [Hash{String, Placeholder => Numeric}]
         # @param stubs [Hash{Integer => Array<Lanes::Stub>}] from {Lanes}
         # @return [Hash{Integer => IR::Layout::Point}] by edge index

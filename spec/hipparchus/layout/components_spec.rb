@@ -16,12 +16,14 @@ RSpec.describe Hipparchus::Layout::Components do
 
   it "groups tables linked only indirectly, through a chain" do
     # c -> b -> a: a and c share no relationship but are in the same group
-    expect(components(%w[a b c], [relationship("b", "a"), relationship("c", "b")])).to eq([%w[a b c]])
+    comps = components(%w[a b c], [relationship("b", "a"), relationship("c", "b")])
+    expect(comps).to eq([%w[a b c]])
   end
 
   it "groups tables that only share a parent" do
     # both point at a; neither points at the other
-    expect(components(%w[a b c], [relationship("b", "a"), relationship("c", "a")])).to eq([%w[a b c]])
+    comps = components(%w[a b c], [relationship("b", "a"), relationship("c", "a")])
+    expect(comps).to eq([%w[a b c]])
   end
 
   it "keeps unrelated groups apart" do
@@ -30,21 +32,25 @@ RSpec.describe Hipparchus::Layout::Components do
   end
 
   it "doesn't let a self-reference join a table to anything" do
-    expect(components(%w[a b], [relationship("a", "a")])).to eq([%w[a], %w[b]])
+    comps = components(%w[a b], [relationship("a", "a")])
+    expect(comps).to eq([%w[a], %w[b]])
   end
 
   it "handles several relationships between the same two tables" do
-    expect(components(%w[a b],
-                      [relationship("b", "a"), relationship("b", "a"), relationship("a", "b")])).to eq([%w[a b]])
+    comps = components(%w[a b],
+                       [relationship("b", "a"), relationship("b", "a"), relationship("a", "b")])
+    expect(comps).to eq([%w[a b]])
   end
 
   it "handles a cycle" do
-    expect(components(%w[a b c],
-                      [relationship("a", "b"), relationship("b", "c"), relationship("c", "a")])).to eq([%w[a b c]])
+    comps = components(%w[a b c],
+                       [relationship("a", "b"), relationship("b", "c"), relationship("c", "a")])
+    expect(comps).to eq([%w[a b c]])
   end
 
   it "ignores a relationship to a table that isn't in the schema" do
-    expect(components(%w[a b], [relationship("a", "elsewhere")])).to eq([%w[a], %w[b]])
+    comps = components(%w[a b], [relationship("a", "elsewhere")])
+    expect(comps).to eq([%w[a], %w[b]])
   end
 
   describe "ordering" do

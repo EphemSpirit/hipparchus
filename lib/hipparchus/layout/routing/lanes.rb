@@ -29,7 +29,7 @@ module Hipparchus
         module_function
 
         # @param graph [LayeredGraph]
-        # @param frames [Hash{String => Frame}]
+        # @param frames [Hash{String => IR::Layout::Frame}]
         # @param centers [Hash{String, Placeholder => Numeric}]
         # @param loops [Array<IR::Relationship>] self-references in the group
         # @param node_gap [Numeric]
